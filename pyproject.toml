@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chile-procurement-intelligence"
+version = "0.1.0"
+description = "Analítica de las compras públicas de Chile."
+requires-python = ">=3.14"
+dependencies = ["pyarrow==24.0.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
