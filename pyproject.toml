@@ -9,5 +9,9 @@ description = "Analítica de las compras públicas de Chile."
 requires-python = ">=3.14"
 dependencies = ["pyarrow==24.0.0"]
 
+[project.optional-dependencies]
+# Capa analítica (DuckDB). Se instala en .venv-dbt junto a dbt/requirements.txt.
+warehouse = ["duckdb==2.0.1"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
