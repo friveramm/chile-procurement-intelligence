@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_chilecompra__oc_lineas
+    description: >
+      Una fila por línea de OC del año, con nombres en español, montos convertidos a DECIMAL(38,13)
+      y proveedores seudonimizados (proveedor_key y proveedor_rut_alias). No expone código, RUT ni nombre del proveedor.
+    columns:
+      - name: neto_linea
+        description: totalLineaNeto convertido con decimal_publicado() (equivalente a number() del piloto).
+      - name: proveedor_key
+        description: Alias HMAC-SHA256 del código de proveedor normalizado.
+      - name: proveedor_rut_alias
+        description: Alias HMAC-SHA256 del RUT de la sucursal (mismo alias del piloto de accesibilidad).
+  - name: stg_referencias__catalogo_producto
+    description: Catálogo ONU de ChileCompra por código de producto (versión con SHA-256 verificado).
+    columns:
+      - name: producto
+        data_tests: [unique, not_null]
+  - name: stg_referencias__catalogo_clase
+    description: Jerarquía del catálogo por clase. rutas > 1 indica etiquetas ambiguas.
+  - name: stg_referencias__oc_excluidas
+    description: Valores de las listas oficiales de OC erróneas y diferencias de moneda.
+  - name: stg_accesibilidad__solicitudes
+    description: Solicitudes de Compra Ágil del piloto, con organismo y región del directorio oficial.
+    columns:
+      - name: solicitud
+        data_tests: [unique, not_null]
+  - name: stg_accesibilidad__cohortes
+    description: Solicitud × producto de interés con resultado y neto vinculado del piloto.
+  - name: stg_accesibilidad__participaciones
+    description: Pares solicitud × proveedor (alias HMAC del RUT).
+  - name: stg_accesibilidad__enlaces
+    description: Comprobaciones solicitud × producto × OC referenciada.
+  - name: stg_accesibilidad__ordenes
+    description: OC usadas por el piloto de accesibilidad, con su alias de proveedor.
+  - name: stg_accesibilidad__organismo
+    description: Demanda AG anual por producto y organismo calculada por el piloto Python.

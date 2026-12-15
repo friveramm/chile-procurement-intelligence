@@ -1,0 +1,29 @@
+version: 2
+
+# Seeds del proyecto. regresion/: referencias congeladas de los pilotos Python (warehouse/regresion.py). Solo agregados sin identificadores.
+# Los códigos y los decimales se leen como texto para no perder ceros ni precisión.
+seeds:
+  - name: seg_segmentos
+    config: {column_types: {clase: varchar, neto: varchar, clp_observado: varchar}}
+  - name: seg_mensual
+    config: {column_types: {clase: varchar, neto: varchar, clp_observado: varchar}}
+  - name: seg_mecanismos
+    config: {column_types: {clase: varchar, canal: varchar, neto: varchar, clp_observado: varchar}}
+  - name: seg_productos
+    config: {column_types: {clase: varchar, producto: varchar, nombre: varchar, neto: varchar}}
+  - name: seg_cobertura_nacional
+    config: {column_types: {canal: varchar, neto: varchar, neto_sin_clase: varchar}}
+  - name: acc_anual
+    config: {column_types: {producto: varchar, poblacion: varchar, neto_vinculado: varchar}}
+  - name: acc_mes
+    config: {column_types: {producto: varchar, poblacion: varchar, mes: varchar, neto_vinculado: varchar}}
+  - name: acc_region
+    config: {column_types: {producto: varchar, poblacion: varchar, region: varchar, neto_vinculado: varchar}}
+  - name: acc_comparacion_hhi
+    config: {column_types: {producto: varchar}}
+  - name: regiones
+    config: {column_types: {region_codigo: varchar}}
+  - name: region_etiquetas
+    config: {column_types: {etiqueta: varchar, region_codigo: varchar}}
+  - name: mecanismos
+    config: {column_types: {canal: varchar}}

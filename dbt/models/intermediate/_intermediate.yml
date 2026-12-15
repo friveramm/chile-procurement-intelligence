@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: int_oc__lineas
+    description: Líneas de OC con la clase del catálogo. Vista por defecto (ver var materializacion_lineas).
+  - name: int_oc__cabeceras
+    description: >
+      Una fila por OC con los controles de consistencia y la única implementación de la población
+      de actividad y de la cascada monetaria (reason() del piloto de segmentación).
+    columns:
+      - name: orden
+        data_tests: [unique, not_null]
+      - name: variantes_cabecera
+        description: Debe ser 1. Más de una variante indica cabeceras contradictorias entre líneas.
+        data_tests:
+          - accepted_values: {arguments: {values: [1], quote: false}}
+      - name: archivos
+        description: Debe ser 1. Una OC no puede aparecer en dos archivos mensuales.
+        data_tests:
+          - accepted_values: {arguments: {values: [1], quote: false}}
+      - name: items_vacios
+        data_tests:
+          - accepted_values: {arguments: {values: [0], quote: false}}
+      - name: lineas_categoria_discordante
+        description: Líneas cuya categoría publicada no coincide con la clase del catálogo. Debe ser 0 en la población de actividad.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [0], quote: false}
+              config: {where: "estado in ('Aceptada', 'Recepcion Conforme')"}
+      - name: fecha_envio
+        description: Fecha de envío. Su mes debe coincidir con el archivo mensual.
+        data_tests:
+          - not_null
+      - name: region_codigo
+        data_tests: [not_null]

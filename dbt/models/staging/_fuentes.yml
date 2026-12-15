@@ -1,0 +1,40 @@
+version: 2
+
+# Todas las fuentes son Parquet locales de solo lectura. CPI_RAIZ es la ruta absoluta del repositorio,
+# para que las vistas también se resuelvan desde DBeaver.
+sources:
+  - name: chilecompra
+    description: Descargas masivas de ChileCompra convertidas a Parquet por main.py. Todos los campos son texto.
+    tables:
+      - name: ordenes_de_compra
+        description: Una fila por línea de OC enviada en el año analizado. Contiene datos de proveedores sin seudonimizar.
+        config:
+          external_location: "read_parquet('{{ env_var('CPI_RAIZ', '..') }}/data/raw/chilecompra/ordenes_de_compra/{{ var('anio') }}-*.parquet', filename = true)"
+
+  - name: referencias
+    description: Catálogo ONU y listas de exclusión, exportados por warehouse/referencias.py con las funciones validadas del piloto.
+    config:
+      external_location: "read_parquet('{{ env_var('CPI_RAIZ', '..') }}/data/processed/referencias/2026-12-12/{name}.parquet')"
+    tables:
+      - name: catalogo_producto
+      - name: catalogo_clase
+      - name: oc_excluidas
+
+  - name: privado
+    description: Mapeo privado de códigos y RUT a alias HMAC. Vive en data/private y nunca se versiona.
+    tables:
+      - name: proveedores_oc
+        config:
+          external_location: "read_parquet('{{ env_var('CPI_RAIZ', '..') }}/data/private/proveedores_oc_{{ var('anio') }}.parquet')"
+
+  - name: accesibilidad
+    description: Salidas del piloto anual de Compra Ágil (tóner y catering). Los proveedores ya están seudonimizados con el mismo HMAC.
+    config:
+      external_location: "read_parquet('{{ env_var('CPI_RAIZ', '..') }}/data/processed/accesibilidad/2025/{name}.parquet')"
+    tables:
+      - name: solicitudes
+      - name: cohortes
+      - name: participaciones
+      - name: enlaces
+      - name: ordenes
+      - name: organismo

@@ -1,0 +1,78 @@
+version: 2
+
+# Las descripciones de métricas se definen una vez con anclas YAML y se reutilizan.
+x-metricas:
+  - &ordenes {name: ordenes, description: "OC de actividad distintas en el corte. Aditiva entre meses, regiones y canales de una misma entidad; no entre clases ni productos."}
+  - &monetarias {name: monetarias, description: "OC de actividad que superan la cascada monetaria."}
+  - &neto {name: neto, description: "Σ totalLineaNeto de las OC monetarias (CLP nominales, DECIMAL(38,13)). NULL si no hay OC monetarias: dato ausente, no cero."}
+  - &cobertura_oc {name: cobertura_oc, description: "monetarias / ordenes."}
+  - &cobertura_neto {name: cobertura_neto, description: "neto / neto CLP observable antes de conciliar. NULL (no evaluable) si algún neto observable es negativo o el denominador es 0."}
+  - &n {name: n, description: "Soporte de la distribución: OC monetarias del corte (igual a monetarias)."}
+  - &p50 {name: p50, description: "Mediana del neto por OC. Percentil lineal en (n − 1)p. Publicable si mediana_publicable."}
+  - &ric {name: ric, description: "Rango intercuartílico P75 − P25."}
+  - &mediana_publicable {name: mediana_publicable, description: "n ≥ var umbral_mediana_n (50, aprobado provisionalmente)."}
+  - &prov_clp_hhi {name: prov_clp_hhi, description: "HHI de proveedores por neto: 10.000 × Σ sᵢ², sᵢ = neto del proveedor / neto del corte. NULL si no es válido (ver prov_clp_estado_hhi)."}
+  - &prov_min {name: prov_min_sin_una, description: "HHI de proveedores mínimo al retirar una OC monetaria: 10.000 × (S − 2ax + x²) / (T − x)²."}
+  - &prov_max {name: prov_max_sin_una, description: "HHI de proveedores máximo al retirar una OC monetaria."}
+  - &prov_amplitud {name: prov_clp_hhi_amplitud_relativa, description: "(prov_max_sin_una − prov_min_sin_una) / prov_clp_hhi."}
+  - &prov_sensibilidad {name: prov_clp_hhi_sensibilidad, description: "Baja sensibilidad a la exclusión de una orden si la amplitud relativa ≤ 0,20. No implica estabilidad temporal ni representatividad."}
+  - &advertencia_cobertura {name: advertencia_cobertura, description: "Cobertura baja (< 90 %) o no evaluable. Advertencia visible, nunca filtro."}
+
+models:
+  - name: mart_mercado_clase
+    description: >
+      Métricas de mercado por clase y corte de una dimensión (corte_tipo = anual, mes, region o canal).
+      Cada fila se recalcula desde las OC del corte. Para combinar filtros, usar metricas_mercado().
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['clase', 'corte_tipo', 'corte']}}
+    columns: [*ordenes, *monetarias, *neto, *cobertura_oc, *cobertura_neto, *n, *p50, *ric, *mediana_publicable,
+              *prov_clp_hhi, *prov_min, *prov_max, *prov_amplitud, *prov_sensibilidad, *advertencia_cobertura]
+  - name: mart_mercado_producto
+    description: Métricas de mercado por producto y corte de una dimensión. Misma metodología que mart_mercado_clase.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['producto', 'corte_tipo', 'corte']}}
+    columns: [*ordenes, *monetarias, *neto, *cobertura_oc, *cobertura_neto, *n, *p50, *ric, *mediana_publicable,
+              *prov_clp_hhi, *prov_min, *prov_max, *prov_amplitud, *prov_sensibilidad, *advertencia_cobertura]
+  - name: mart_compradores_clase
+    description: >
+      Compradores por clase en el año. Regularidad (meses activos y racha de meses consecutivos) y dependencia
+      de proveedores (cuota del principal y HHI interno con su sensibilidad).
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['clase', 'organismo']}}
+    columns:
+      - name: racha_maxima
+        description: Mayor número de meses consecutivos con OC (técnica de huecos e islas).
+      - name: cuota_proveedor_principal
+        description: Neto del proveedor con más neto / neto del comprador en la clase.
+  - name: mart_cobertura_nacional
+    description: Controles nacionales por canal, comparables con cobertura_nacional del piloto.
+    columns:
+      - name: canal
+        data_tests: [unique, not_null]
+  - name: mart_exclusiones
+    description: Población de actividad por canal, moneda y primer motivo de exclusión.
+  - name: mart_accesibilidad_producto
+    description: >
+      Intensidad competitiva, selección y vinculación de Compra Ágil por producto, población y corte
+      (anual, mes de publicación, región del directorio). Solo tóner y catering.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['producto', 'poblacion', 'corte_tipo', 'corte']}}
+    columns:
+      - name: n
+        description: Solicitudes con identificación completa y al menos un participante.
+      - name: p50
+        description: Mediana de participantes distintos por solicitud.
+      - name: fraccion_uno
+        description: Solicitudes con un único participante / n.
+      - name: hhi_participacion
+        description: HHI con cuota = participaciones del proveedor / participaciones del corte.
+      - name: confirmacion_sobre_coherentes
+        description: Selecciones confirmadas con OC / selecciones coherentes.
+  - name: mart_accesibilidad_organismo
+    description: Accesibilidad por producto y organismo (población unico) junto a la demanda AG anual de las OC.
+  - name: mart_disponibilidad_metricas
+    description: Estado de cada familia de métricas por producto. Distingue fuera de alcance, soporte insuficiente, no válido y disponible.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['producto', 'familia']}}
+  - name: registro_funciones
+    description: Funciones de tabla creadas en la base para recalcular métricas con filtros combinados.

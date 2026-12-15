@@ -1,0 +1,189 @@
+version: 2
+
+models:
+  - name: fct_oc
+    description: >
+      Hecho de órdenes de compra. Grano: una OC enviada en el año analizado (todas las poblaciones).
+      Vista sobre int_oc__cabeceras. Población de actividad: estados Aceptada y Recepcion Conforme.
+      Población monetaria: actividad y motivo 'incluida'.
+    columns:
+      - name: orden
+        description: Código de la OC (Codigo). Clave del grano.
+        data_tests: [unique, not_null]
+      - name: periodo
+        description: Mes de envío (AAAA-MM). Rol «mes de envío» de dim_mes.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_mes'), field: periodo}}
+      - name: en_actividad
+        description: Verdadero si el estado es Aceptada o Recepcion Conforme.
+      - name: motivo
+        description: Primer motivo de la cascada monetaria del piloto. 'incluida' si supera todos los filtros.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['listada', 'cabecera inválida', 'monedas inconsistentes', 'otra moneda', 'incompleta', 'descuadre', 'negativa', 'incluida']
+      - name: es_monetaria
+        description: Actividad y motivo 'incluida'. Solo estas OC aportan neto.
+      - name: canal
+        description: Mecanismo de compra (CodigoAbreviadoTipoOC, con SE desagregado por procedencia).
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_mecanismo'), field: canal}}
+      - name: organismo
+        description: CodigoOrganismoPublico normalizado.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_organismo'), field: organismo}}
+      - name: unidad
+        description: CodigoUnidadCompra normalizado.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_unidad_compra'), field: unidad}}
+      - name: region_codigo
+        description: Región de la unidad compradora registrada en la OC (código CUT). No es el lugar de entrega.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_region'), field: region_codigo}}
+      - name: proveedor_key
+        description: Alias HMAC del código de proveedor. NULL si la OC no identifica proveedor (peso sin identificar).
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_proveedor'), field: proveedor_key}}
+      - name: proveedor_rut_alias
+        description: Alias HMAC del RUT de la sucursal, igual al usado en el piloto de accesibilidad.
+      - name: neto_oc
+        description: TotalNetoOC de la cabecera (DECIMAL(38,13)).
+      - name: neto_monetario
+        description: Suma exacta de totalLineaNeto si la OC es monetaria. NULL en otro caso.
+
+  - name: fct_oc_clase
+    description: >
+      Hecho OC × clase. Resuelve la relación muchos a muchos entre órdenes y clases y es la unidad
+      analítica validada en el piloto. Las líneas sin clase forman la clase SIN_CLASIFICAR.
+      Contar órdenes del mercado exige un recuento distinto: una OC puede aparecer en varias clases.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['orden', 'clase']}}
+    columns:
+      - name: orden
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('fct_oc'), field: orden}}
+      - name: clase
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_clase'), field: clase}}
+      - name: neto_lineas
+        description: Suma de los netos de la clase en la moneda de la OC. NULL si falta un neto o la OC mezcla monedas (Order.native del piloto).
+      - name: neto_monetario
+        description: neto_lineas cuando la OC completa es monetaria. NULL en otro caso.
+      - name: discrepancias_qp
+        description: Líneas de OC monetarias con cantidad × precio distinto del neto en más de 1 CLP o con datos faltantes.
+
+  - name: fct_oc_producto
+    description: Hecho OC × código de producto, con la misma lógica que fct_oc_clase.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['orden', 'producto']}}
+    columns:
+      - name: orden
+        data_tests:
+          - relationships: {arguments: {to: ref('fct_oc'), field: orden}}
+      - name: producto
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_producto'), field: producto}}
+
+  - name: fct_cot_solicitud_producto
+    description: >
+      Hecho de Compra Ágil. Grano: solicitud × producto de interés (tóner 44103103 y catering 90101603).
+      Integra el piloto anual de accesibilidad. Población de participación: completa = identificación
+      completa y al menos un participante. Población de selección: seleccion = 'coherente'. Población de
+      vinculación: confirmada (OC única verificada), activa y neto_vinculado.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['solicitud', 'producto']}}
+    columns:
+      - name: producto
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_producto'), field: producto}}
+      - name: poblacion
+        data_tests:
+          - accepted_values: {arguments: {values: ['unico', 'multiple']}}
+      - name: periodo
+        description: Mes de publicación (AAAA-MM). Rol «mes de publicación» de dim_mes.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_mes'), field: periodo}}
+      - name: organismo
+        description: Código de institución del directorio oficial. NULL si la unidad no figura en el directorio.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_organismo'), field: organismo}}
+      - name: unidad
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_unidad_compra'), field: unidad}}
+      - name: region_codigo
+        description: Región de la unidad según el directorio (versión posterior a 2025).
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_region'), field: region_codigo}}
+      - name: neto_vinculado
+        description: Neto de las líneas del producto en la OC confirmada y activa. No se suma con la demanda AG anual.
+
+  - name: fct_cot_participacion
+    description: Hecho de participación. Grano solicitud × proveedor (alias HMAC del RUT). Cada proveedor cuenta una vez por solicitud.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['solicitud', 'proveedor_rut_alias']}}
+    columns:
+      - name: solicitud
+        data_tests:
+          - relationships: {arguments: {to: ref('fct_cot_solicitud_producto'), field: solicitud}}
+
+  - name: brg_cot_solicitud_oc
+    description: Puente solicitud × producto × OC referenciada, con los controles estrictos del piloto.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['solicitud', 'producto', 'orden']}}
+
+  - name: brg_proveedor_rut
+    description: Puente muchos a muchos entre el alias del código de proveedor y el alias del RUT.
+    data_tests:
+      - combinacion_unica: {arguments: {columnas: ['proveedor_key', 'rut_alias']}}
+
+  - name: dim_mes
+    description: Dimensión de fecha mensual. Cumple los roles de mes de envío (OC) y mes de publicación (cotizaciones).
+    columns:
+      - name: periodo
+        data_tests: [unique, not_null]
+  - name: dim_region
+    description: Regiones de Chile con código CUT.
+    columns:
+      - name: region_codigo
+        data_tests: [unique, not_null]
+  - name: dim_mecanismo
+    description: Mecanismos de compra.
+    columns:
+      - name: canal
+        data_tests: [unique, not_null]
+  - name: dim_clase
+    description: Clases del catálogo ONU de ChileCompra más SIN_CLASIFICAR.
+    columns:
+      - name: clase
+        data_tests: [unique, not_null]
+  - name: dim_producto
+    description: Productos del catálogo más los códigos observados fuera de él (0, Convenio Marco sin clasificar).
+    columns:
+      - name: producto
+        data_tests: [unique, not_null]
+      - name: clase
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_clase'), field: clase}}
+  - name: dim_organismo
+    description: Organismos compradores de OC y del directorio de cotizaciones.
+    columns:
+      - name: organismo
+        data_tests: [unique, not_null]
+  - name: dim_unidad_compra
+    description: Unidades de compra con su organismo. La región no se guarda aquí porque cambia entre OC.
+    columns:
+      - name: unidad
+        data_tests: [unique, not_null]
+      - name: organismo
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_organismo'), field: organismo}}
+  - name: dim_proveedor
+    description: Proveedores de OC seudonimizados. No contiene código, RUT ni nombre.
+    columns:
+      - name: proveedor_key
+        data_tests: [unique, not_null]

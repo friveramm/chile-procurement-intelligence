@@ -1,0 +1,10 @@
+canal,tipo_oc,descripcion
+AG,AG,Compra Ágil
+TD,TD,Trato directo
+CC,CC,Compra Coordinada
+CM,CM,Convenio Marco
+CT,CT,Código CT publicado sin interpretación validada
+SE pública,SE,Sin emisión automática · proveniente de licitación pública
+SE privada,SE,Sin emisión automática · proveniente de licitación privada
+SE convenio marco,SE,Sin emisión automática · proveniente de convenio marco
+SE otras,SE,Sin emisión automática · otras procedencias

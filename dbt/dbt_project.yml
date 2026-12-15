@@ -1,0 +1,54 @@
+# Capa analítica de Chile Procurement Intelligence (dbt Core 1.12 + DuckDB 2.0).
+# Se construye con `python -m chile_procurement.warehouse.construir`, que prepara las entradas
+# Python, ejecuta `dbt build` sobre un archivo aparte y lo publica solo si todo pasa.
+name: chile_procurement
+version: "1.0.0"
+config-version: 2
+profile: chile_procurement
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "logs"]
+
+vars:
+  anio: 2025
+  estados_actividad: ["Aceptada", "Recepcion Conforme"]
+  # Umbrales de publicación aprobados de forma provisional (docs/umbrales_publicacion.md).
+  umbral_mediana_n: 50                 # mediana y RIC desde 50 OC monetarias en el corte
+  tolerancia_sensibilidad_hhi: 0.20    # (máximo − mínimo sin una OC) / HHI
+  umbral_cobertura_advertencia: 0.90   # advertencia visible, nunca filtro
+  # Propuesta pendiente de aprobación: percentiles de cola con al menos 5 OC más allá.
+  min_obs_cola: 5
+  # Materialización de las líneas intermedias: view o table (evaluado en docs/capa_analitica.md).
+  materializacion_lineas: view
+
+on-run-start:
+  - "{{ crear_funciones() }}"
+
+models:
+  chile_procurement:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    core:
+      +materialized: table
+      +schema: core
+    marts:
+      +materialized: table
+      +schema: marts
+    auditoria:
+      +materialized: table
+      +schema: auditoria
+
+seeds:
+  chile_procurement:
+    referencias:
+      +schema: referencias
+    regresion:
+      +schema: regresion

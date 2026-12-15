@@ -1,0 +1,15 @@
+# Conexión local sin credenciales. construir.py define CPI_DUCKDB_PATH y CPI_RAIZ con rutas absolutas.
+# config_options se aplica una sola vez al abrir la base: dbt-duckdb reaplica `settings` en cada
+# cursor y DuckDB 2.x rechaza cambiar temp_directory después de usarlo.
+chile_procurement:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('CPI_DUCKDB_PATH', '../data/warehouse/chile_procurement.duckdb') }}"
+      threads: 1                # modelos de dbt en paralelo
+      config_options:
+        threads: 2              # hilos de DuckDB dentro de cada consulta
+        memory_limit: 1GB
+        preserve_insertion_order: false
+        temp_directory: "{{ env_var('CPI_RAIZ', '..') }}/data/warehouse/tmp"
