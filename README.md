@@ -6,6 +6,7 @@ End-to-end data analytics and business intelligence platform for Chile's public 
 - [Problema de negocio y preguntas](docs/business_understanding.md)
 - [Inventario y verificación de fuentes](docs/data_sources.md)
 - [Hoja de ruta del MVP](docs/roadmap.md)
+- [Propuesta de arquitectura analítica integrada](docs/arquitectura_analitica.md)
 
 ## Análisis exploratorio de órdenes de compra
 
@@ -50,6 +51,19 @@ El [diagnóstico de mayo de 2025](docs/accesibilidad_comercial.md) contrasta las
 
 ~~~bash
 .venv/bin/python -m chile_procurement.analysis.diagnostico_accesibilidad
+~~~
+
+## Capa analítica · DuckDB y dbt Core
+
+La [capa analítica](docs/capa_analitica.md) integra en una base DuckDB local las OC de 2025 de todas las clases y productos, el catálogo ONU y los resultados de Commercial Accessibility. Los modelos dbt de [dbt/](dbt/) se organizan en staging, intermediate, core (modelo dimensional), marts y auditoría. La base se consulta desde DBeaver en solo lectura. Véanse el [diccionario de datos y linaje](docs/diccionario_datos.md), el [informe de validación y rendimiento](docs/informe_validacion.md), los [umbrales de publicación](docs/umbrales_publicacion.md) y las [consultas de ejemplo](dbt/analyses/dbeaver/). El entorno `.venv-dbt` está aislado de `.venv`:
+
+~~~bash
+/usr/bin/python3.14 -m venv .venv-dbt
+.venv-dbt/bin/pip install -r dbt/requirements.txt -e ".[warehouse]"
+.venv-dbt/bin/python -m chile_procurement.warehouse.construir          # dbt build y publicación atómica
+.venv-dbt/bin/python -m chile_procurement.warehouse.verificar
+.venv-dbt/bin/python -m chile_procurement.warehouse.verificar_filtros
+.venv-dbt/bin/python -m unittest tests.warehouse.test_funciones
 ~~~
 
 ## Ingesta de ChileCompra
