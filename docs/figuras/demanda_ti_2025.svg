@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="410" viewBox="0 0 1040 410" font-family="DejaVu Sans,sans-serif">
+<title>Diciembre lidera por órdenes y junio por monto</title>
+<rect width="1040" height="410" fill="#fff"/>
+<text x="25" y="35" fill="#192e48" font-size="21" text-anchor="start" font-weight="700">Diciembre lidera por órdenes y junio por monto</text>
+<text x="74" y="109" fill="#192e48" font-size="16" text-anchor="start" font-weight="700">Órdenes únicas por mes</text>
+<path d="M74 322h405" stroke="#dae2eb"/>
+<text x="64" y="327" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">0</text>
+<path d="M74 275h405" stroke="#dae2eb"/>
+<text x="64" y="280" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">2.000</text>
+<path d="M74 228h405" stroke="#dae2eb"/>
+<text x="64" y="233" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">4.000</text>
+<path d="M74 181h405" stroke="#dae2eb"/>
+<text x="64" y="186" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">6.000</text>
+<path d="M74 134h405" stroke="#dae2eb"/>
+<text x="64" y="139" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">8.000</text>
+<text x="74.0" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Ene</text>
+<text x="110.81818181818181" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Feb</text>
+<text x="147.63636363636363" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Mar</text>
+<text x="184.45454545454544" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Abr</text>
+<text x="221.27272727272728" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">May</text>
+<text x="258.0909090909091" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Jun</text>
+<text x="294.9090909090909" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Jul</text>
+<text x="331.72727272727275" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Ago</text>
+<text x="368.54545454545456" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Sep</text>
+<text x="405.3636363636364" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Oct</text>
+<text x="442.1818181818182" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Nov</text>
+<text x="479.0" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Dic</text>
+<polyline points="74.00,214.46 110.82,221.68 147.64,192.26 184.45,181.12 221.27,191.03 258.09,187.04 294.91,184.41 331.73,188.33 368.55,200.34 405.36,177.08 442.18,170.97 479.00,154.21" stroke="#00736c" stroke-width="3" fill="none"/>
+<circle cx="74.00" cy="214.46" r="3.6" fill="#00736c"/>
+<circle cx="110.82" cy="221.68" r="3.6" fill="#00736c"/>
+<circle cx="147.64" cy="192.26" r="3.6" fill="#00736c"/>
+<circle cx="184.45" cy="181.12" r="3.6" fill="#00736c"/>
+<circle cx="221.27" cy="191.03" r="3.6" fill="#00736c"/>
+<circle cx="258.09" cy="187.04" r="3.6" fill="#00736c"/>
+<circle cx="294.91" cy="184.41" r="3.6" fill="#00736c"/>
+<circle cx="331.73" cy="188.33" r="3.6" fill="#00736c"/>
+<circle cx="368.55" cy="200.34" r="3.6" fill="#00736c"/>
+<circle cx="405.36" cy="177.08" r="3.6" fill="#00736c"/>
+<circle cx="442.18" cy="170.97" r="3.6" fill="#00736c"/>
+<circle cx="479.00" cy="154.21" r="3.6" fill="#00736c"/>
+<text x="584" y="109" fill="#192e48" font-size="16" text-anchor="start" font-weight="700">Neto TI · miles de millones de CLP</text>
+<path d="M584 322h405" stroke="#dae2eb"/>
+<text x="574" y="327" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">0</text>
+<path d="M584 275h405" stroke="#dae2eb"/>
+<text x="574" y="280" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">60</text>
+<path d="M584 228h405" stroke="#dae2eb"/>
+<text x="574" y="233" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">120</text>
+<path d="M584 181h405" stroke="#dae2eb"/>
+<text x="574" y="186" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">180</text>
+<path d="M584 134h405" stroke="#dae2eb"/>
+<text x="574" y="139" fill="#192e48" font-size="13" text-anchor="end" font-weight="400">240</text>
+<text x="584.0" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Ene</text>
+<text x="620.8181818181819" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Feb</text>
+<text x="657.6363636363636" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Mar</text>
+<text x="694.4545454545455" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Abr</text>
+<text x="731.2727272727273" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">May</text>
+<text x="768.0909090909091" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Jun</text>
+<text x="804.9090909090909" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Jul</text>
+<text x="841.7272727272727" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Ago</text>
+<text x="878.5454545454545" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Sep</text>
+<text x="915.3636363636364" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Oct</text>
+<text x="952.1818181818182" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Nov</text>
+<text x="989.0" y="346" fill="#192e48" font-size="12" text-anchor="middle" font-weight="400">Dic</text>
+<polyline points="584.00,301.85 620.82,300.82 657.64,305.71 694.45,307.19 731.27,303.65 768.09,152.86 804.91,300.53 841.73,295.61 878.55,301.95 915.36,301.01 952.18,299.80 989.00,290.75" stroke="#00736c" stroke-width="3" fill="none"/>
+<circle cx="584.00" cy="301.85" r="3.6" fill="#00736c"/>
+<circle cx="620.82" cy="300.82" r="3.6" fill="#00736c"/>
+<circle cx="657.64" cy="305.71" r="3.6" fill="#00736c"/>
+<circle cx="694.45" cy="307.19" r="3.6" fill="#00736c"/>
+<circle cx="731.27" cy="303.65" r="3.6" fill="#00736c"/>
+<circle cx="768.09" cy="152.86" r="3.6" fill="#00736c"/>
+<circle cx="804.91" cy="300.53" r="3.6" fill="#00736c"/>
+<circle cx="841.73" cy="295.61" r="3.6" fill="#00736c"/>
+<circle cx="878.55" cy="301.95" r="3.6" fill="#00736c"/>
+<circle cx="915.36" cy="301.01" r="3.6" fill="#00736c"/>
+<circle cx="952.18" cy="299.80" r="3.6" fill="#00736c"/>
+<circle cx="989.00" cy="290.75" r="3.6" fill="#00736c"/>
+<text x="25" y="389" fill="#192e48" font-size="13" text-anchor="start" font-weight="400">ChileCompra · Órdenes de 2025 · Neto observado de líneas TI en órdenes monetariamente elegibles</text>
+</svg>
