@@ -18,7 +18,7 @@ def texto(valor):
 
 
 def generar():
-    manifest = json.loads(MANIFEST.read_text())
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     nodos = manifest["nodes"]
     modelos = {k: v for k, v in nodos.items() if v["resource_type"] == "model"}
     pruebas = defaultdict(list)
@@ -80,7 +80,7 @@ def generar():
                 continue
             lineas.append(f"  {padre.replace('.', '_')} --> {uid.replace('.', '_')}")
     lineas += ["```", ""]
-    SALIDA.write_text("\n".join(lineas))
+    SALIDA.write_text("\n".join(lineas), encoding="utf-8")
     return len(modelos), sum(len(v) for v in pruebas.values())
 
 

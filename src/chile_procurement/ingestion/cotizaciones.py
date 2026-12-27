@@ -28,7 +28,7 @@ def fetch(path):
     record = path.with_suffix(".json")
     url = f"{BASE_URL}/{'oc-da' if path == DIRECTORY else 'trnspchc'}/{path.name}"
     if path.exists() and record.exists():
-        info = json.loads(record.read_text())
+        info = json.loads(record.read_text(encoding="utf-8"))
         if info["url"] != url or info["sha256"] != digest(path):
             raise ValueError(f"Fuente local modificada: {path.name}")
         return info
@@ -54,7 +54,7 @@ def fetch(path):
             os.link(staged, path)
         info.update(url=url, sha256=digest(path), bytes=path.stat().st_size)
         meta = Path(tmp) / "meta.json"
-        meta.write_text(json.dumps(info, ensure_ascii=False, indent=2))
+        meta.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
         os.link(meta, record)
         print(path.name, info["bytes"], flush=True)
         return info
@@ -128,9 +128,9 @@ def convert(path):
                     for batch in batches:
                         rows += batch.num_rows
                         out.write_batch(batch)
-        parquet = pq.ParquetFile(staged)
-        if not rows or parquet.metadata.num_rows != rows or parquet.schema_arrow.names != fields:
-            raise ValueError("No se validó el Parquet")
+        with pq.ParquetFile(staged) as parquet:
+            if not rows or parquet.metadata.num_rows != rows or parquet.schema_arrow.names != fields:
+                raise ValueError("No se validó el Parquet")
         os.link(staged, target)
         return rows
 

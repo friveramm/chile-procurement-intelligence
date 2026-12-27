@@ -17,7 +17,7 @@ MACROS = Path(__file__).resolve().parents[2] / "dbt/macros/funciones_duckdb.sql"
 
 def sql_funciones():
     """Extrae el cuerpo SQL de la macro de dbt crear_funciones(), que no contiene Jinja."""
-    texto = MACROS.read_text()
+    texto = MACROS.read_text(encoding="utf-8")
     cuerpo = re.search(r"{% macro crear_funciones\(\) %}(.*?){% endmacro %}", texto, re.S).group(1)
     if "{{" in cuerpo or "{%" in cuerpo:
         raise ValueError("crear_funciones() debe ser SQL sin Jinja para poder probarse aquí")

@@ -7,7 +7,8 @@ name = "chile-procurement-intelligence"
 version = "0.1.0"
 description = "Analítica de las compras públicas de Chile."
 requires-python = ">=3.14"
-dependencies = ["pyarrow==24.0.0"]
+# Windows no incluye la base de zonas horarias que usa zoneinfo.
+dependencies = ["pyarrow==24.0.0", "tzdata; sys_platform == 'win32'"]
 
 [project.optional-dependencies]
 # Capa analítica (DuckDB). Se instala en .venv-dbt junto a dbt/requirements.txt.

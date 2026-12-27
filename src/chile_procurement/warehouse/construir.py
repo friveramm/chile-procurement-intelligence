@@ -12,7 +12,6 @@ Requiere el entorno .venv-dbt.
 import argparse
 import json
 import os
-import resource
 import shutil
 import subprocess
 import sys
@@ -29,13 +28,23 @@ ANTERIOR = WAREHOUSE / "chile_procurement.anterior.duckdb"
 
 
 def dbt(*argumentos, entorno):
-    ejecutable = Path(sys.executable).with_name("dbt")
-    comando = [str(ejecutable), *argumentos, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
+    comando = [sys.executable, "-m", "dbt.cli.main", *argumentos, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     return subprocess.run(comando, cwd=DBT_DIR, env=entorno).returncode
 
 
+def pico_memoria_mib():
+    """Devuelve el pico de memoria de los subprocesos, o None en Windows, que carece de `resource`."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    pico = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    # macOS informa bytes y Linux informa KiB.
+    return pico / (1024**2 if sys.platform == "darwin" else 1024)
+
+
 def resumen_ejecucion():
-    resultados = json.loads((DBT_DIR / "target/run_results.json").read_text())["results"]
+    resultados = json.loads((DBT_DIR / "target/run_results.json").read_text(encoding="utf-8"))["results"]
     estados, lentos = {}, []
     for r in resultados:
         tipo = r["unique_id"].split(".")[0]
@@ -62,7 +71,7 @@ def main():
     CONSTRUCCION.parent.mkdir(parents=True, exist_ok=True)
     for residuo in (CONSTRUCCION, CONSTRUCCION.with_name(CONSTRUCCION.name + ".wal")):
         residuo.unlink(missing_ok=True)
-    entorno = os.environ | {"CPI_RAIZ": str(ROOT), "CPI_DUCKDB_PATH": str(CONSTRUCCION)}
+    entorno = os.environ | {"CPI_RAIZ": ROOT.as_posix(), "CPI_DUCKDB_PATH": CONSTRUCCION.as_posix()}
 
     t0 = time.perf_counter()
     codigo = dbt("build", "--vars", args.vars, entorno=entorno)
@@ -84,10 +93,10 @@ def main():
     os.replace(CONSTRUCCION, PUBLICADA)
     shutil.rmtree(WAREHOUSE / "tmp", ignore_errors=True)
 
-    pico = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024
+    pico = pico_memoria_mib()
     print(f"\nPublicada {PUBLICADA.relative_to(ROOT)} · {PUBLICADA.stat().st_size / 2**20:.0f} MiB")
     print(f"Tiempo total {time.perf_counter() - inicio:.1f} s (referencias {t_referencias:.1f} s, "
-          f"dbt build {t_build:.1f} s) · pico de memoria del proceso dbt {pico:.0f} MiB")
+          f"dbt build {t_build:.1f} s)" + (f" · pico de memoria del proceso dbt {pico:.0f} MiB" if pico else ""))
     print("Resultados:", estados)
     print("Nodos más lentos:", ", ".join(f"{n} {s:.1f} s" for s, n in lentos))
     return 0

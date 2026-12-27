@@ -72,7 +72,7 @@ def comparar(base_a, base_b):
         fallas += not aceptada
         detalle = f"{maxima:.1e} ({columna})" if columna else "0"
         print(f"{esquema + '.' + tabla:<50} {filas:>10,}  {'sí' if exacta else 'NO':<7}  {detalle}"
-              f"{'' if aceptada else '  ← REVISAR'}")
+              f"{'' if aceptada else '  <- REVISAR'}")
     print(f"\n{len(tablas) - len(EXCLUIDAS) - fallas} tablas reproducibles, {fallas} con diferencias.")
     return int(bool(fallas))
 

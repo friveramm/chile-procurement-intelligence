@@ -141,7 +141,7 @@ def download_month(dataset, year, month, root):
             quarantine.parent.mkdir(parents=True, exist_ok=True)
             rejected_path.replace(quarantine)
         staged.replace(target)
-        report = f"{rows:,} filas | {size:,} bytes ZIP → {target.stat().st_size:,} bytes Parquet"
+        report = f"{rows:,} filas | {size:,} bytes ZIP -> {target.stat().st_size:,} bytes Parquet"
         if rejected:
             report += f" | {rejected:,} filas con errores en {quarantine}"
         return report

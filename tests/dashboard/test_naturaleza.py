@@ -13,7 +13,7 @@ except ImportError:
 class TestNaturaleza(unittest.TestCase):
     def test_senales_semanticas(self):
         macro = Path(__file__).resolve().parents[2] / "dbt/macros/naturaleza_ti.sql"
-        funciones = Environment().from_string(macro.read_text()).module
+        funciones = Environment().from_string(macro.read_text(encoding="utf-8")).module
         senales = funciones.senales_naturaleza('texto')
         categoria = funciones.categoria_naturaleza('s')
         casos = [

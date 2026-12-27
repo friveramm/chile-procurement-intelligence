@@ -72,8 +72,8 @@ def main():
     print("2. Clases y % del neto clasificado que cumplen n OC monetarias y k proveedores y k compradores con peso > 0")
     for n in (1, 12, 30, 50, 100, 200, 500, 1000):
         cells = [share(con, f"n >= {n} AND prov >= {k} AND comp >= {k}") for k in (1, 2, 3, 5, 10)]
-        print(f"   n ≥ {n:<5}" + "".join(f"  k≥{k}: {c:>4} ({p:5.2f} %)" for k, (c, p) in zip((1, 2, 3, 5, 10), cells)))
-    print("3. HHI de proveedores estable: rango de influencia ≤ s del HHI (clases con n ≥ 30 y k ≥ 3)")
+        print(f"   n >= {n:<5}" + "".join(f"  k>={k}: {c:>4} ({p:5.2f} %)" for k, (c, p) in zip((1, 2, 3, 5, 10), cells)))
+    print("3. HHI de proveedores estable: rango de influencia <= s del HHI (clases con n >= 30 y k >= 3)")
     for s in (0.1, 0.2, 0.3, 0.5):
         c, p = share(con, f"n >= 30 AND prov >= 3 AND comp >= 3 AND sens_hhi <= {s}")
         print(f"   s = {s:.0%}: {c} clases, {p} % del neto")

@@ -30,10 +30,12 @@ def secret():
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not path.exists():
         check(not (DEST / "participaciones.parquet").exists(), "Restaurar la clave del corte anterior")
-        with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as stream:
+        with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600), "wb") as stream:
             stream.write(secrets.token_bytes(32))
     key = path.read_bytes()
-    check(len(key) == 32 and not path.stat().st_mode & 0o077, "Revisar permisos de la clave")
+    # Windows no representa los permisos POSIX; el acceso depende de las ACL de la carpeta.
+    private = os.name == "nt" or not path.stat().st_mode & 0o077
+    check(len(key) == 32 and private, "Revisar permisos de la clave")
     return key
 
 
@@ -65,7 +67,7 @@ def selection(actors, incomplete):
 
 def requests(key, tables):
     def metadata(path):
-        info = json.loads(path.with_suffix(".json").read_text())
+        info = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         check(info["sha256"] == digest(path), "Verificar el ZIP de origen")
         tables["fuentes"].append(dict(archivo=path.name, **info))
         return info
