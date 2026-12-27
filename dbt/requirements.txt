@@ -1,5 +1,5 @@
 # Entorno de la capa analítica (Python 3.14): dbt Core, dbt-duckdb, DuckDB y PyArrow fijados con pip freeze.
-# Instalación: /usr/bin/python3.14 -m venv .venv-dbt && .venv-dbt/bin/pip install -r dbt/requirements.txt -e ".[warehouse]"
+# Instalación: ver la guía de reproducción en README.md.
 agate==1.9.1
 annotated-types==0.8.0
 attrs==26.1.0
