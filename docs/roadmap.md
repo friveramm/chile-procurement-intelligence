@@ -2,7 +2,7 @@
 
 ## Alcance del MVP
 
-La prioridad acordada es **entender las compras de TI por tipo de entidad pública**. El [análisis de 2025](demanda_ti_por_tipo_2025.md) compara productos, montos, meses, regiones y comunas con una primera clasificación institucional. El siguiente hito es ampliar la evidencia de los grupos definidos por sector e incorporar la [navegación interactiva del tipo de entidad al detalle de órdenes](especificacion_demanda_ti_2025.md#navegación-del-resumen-al-detalle).
+La prioridad acordada es **entender las compras de TI por tipo de entidad pública**. El [análisis de 2025](demanda_ti_por_tipo_2025.md) compara productos, montos, meses, regiones y comunas con una primera clasificación institucional. El [dashboard local de 2025](dashboard_ti_2025.md) permite navegar al detalle de órdenes, comparar tipos y observar la cobertura. El siguiente hito es revisar con el usuario los resultados de la clasificación ampliada y ampliar la evidencia de los grupos definidos por sector antes de incorporar meses comparables de 2026.
 
 El MVP se limita a [TI institucional](business_understanding.md#alcance-del-estudio-ti) en 2025, el primer año calendario completo del inventario local. Incluye software, servicios TI, hardware y redes mediante clases completas y una excepción por producto. Los meses cerrados comparables de 2026 podrán usarse después de validar consistencia. Las alertas en vivo, el gasto público total, la comparación de precios, los pronósticos y los modelos de adjudicación quedan fuera del MVP.
 

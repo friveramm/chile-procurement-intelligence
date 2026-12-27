@@ -11,6 +11,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from chile_procurement.analysis.tipos_ti_2025 import leer_sectores
 from chile_procurement.analysis.accesibilidad.base import alias, secret
 from chile_procurement.analysis.eda_ordenes_de_compra_2025 import REFERENCES, SOURCE, normalize, read_reference
 from chile_procurement.analysis.segmentacion.base import PILOT, REF, catalog
@@ -79,6 +80,8 @@ def preparar():
         "catalogo_clase": escribir(jerarquia, DESTINO / "catalogo_clase.parquet"),
         "oc_excluidas": escribir(excluidas(), DESTINO / "oc_excluidas.parquet"),
     }
+    sectores = pa.table(dict(zip(("organismo", "sector"), map(list, zip(*leer_sectores())))))
+    resumen["directorio_sectores"] = escribir(sectores, DESTINO / "directorio_sectores.parquet")
     mapeo = proveedores(secret())
     codigos = {normalize(c) for c in mapeo["codigo_proveedor"].to_pylist()} - {""}
     if pc.count_distinct(mapeo["proveedor_key"]).as_py() != len(codigos):

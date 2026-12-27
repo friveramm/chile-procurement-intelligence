@@ -4,6 +4,8 @@
 
 Mediciones del 13-12-2026 sobre las OC de 2025, con DuckDB 2.0.1, dbt-core 1.12.7 y dbt-duckdb 1.11.1, en un equipo Linux con 7 GiB de RAM y unos 2 GiB libres. DuckDB se configuró con `memory_limit = 1GB` y 2 hilos. Ningún resultado se validó solo con la implementación que lo produce.
 
+La ampliación TI del 27-12-2026 pasó 166 nodos de dbt y conserva las cifras nacionales del corte inicial. La [validación del dashboard](dashboard_ti_2025.md#validación) documenta las pruebas y comparaciones adicionales. Las mediciones siguientes corresponden al corte de validación original.
+
 ## 1. Resumen
 
 | Verificación | Implementación de referencia | Resultado |

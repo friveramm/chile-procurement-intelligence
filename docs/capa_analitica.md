@@ -66,7 +66,7 @@ flowchart LR
 | `auditoria` | Tablas | Reconciliación con los pilotos y metadatos de construcción |
 | `referencias`, `regresion` | Seeds (CSV versionados) | Regiones, mecanismos y agregados congelados de los pilotos |
 
-**Seudonimización en la primera capa.** El código, el RUT y el nombre del proveedor no salen de la vista `stg_chilecompra__oc_lineas`, que los reemplaza por dos alias HMAC-SHA256 calculados en Python con la clave privada:
+**Seudonimización en la primera capa.** El código, el RUT y el nombre original del proveedor se excluyen de `stg_chilecompra__oc_lineas`. Los identificadores se reemplazan por dos alias HMAC-SHA256 calculados en Python con la clave privada:
 
 - `proveedor_key`, sobre el código normalizado, conserva exactamente el actor del piloto de segmentación.
 - `proveedor_rut_alias`, sobre el RUT, es el mismo alias del piloto de accesibilidad.
@@ -203,7 +203,11 @@ Las consultas de aprendizaje están en [dbt/analyses/dbeaver/](../dbt/analyses/d
 
 ## 7. Privacidad y publicación
 
-`data/warehouse/` contiene microdatos de OC con códigos de orden y alias de proveedores. Es una base local, ignorada por Git, que no se debe publicar. La clave HMAC y el mapeo de alias viven en `data/private/` con permisos 0600. Los seeds de regresión versionados solo contienen agregados de los pilotos. Un futuro dashboard debe exportar marts agregados, nunca la base.
+`data/warehouse/` contiene microdatos de OC con códigos de orden y alias de proveedores. Es una base local, ignorada por Git, que no se debe publicar. La clave HMAC y el mapeo de alias viven en `data/private/` con permisos 0600. Los seeds de regresión versionados solo contienen agregados de los pilotos. El dashboard TI se ejecuta exclusivamente en la máquina local y consulta columnas de compradores, productos y órdenes sin identificadores de proveedores. Una publicación externa requeriría preparar agregados específicos.
+
+## Demanda TI de 2025
+
+Los modelos en `dbt/models/marts/ti/` materializan el alcance TI, la clasificación institucional y la evidencia comunal, así como los agregados de compradores, productos, meses y territorio. `marts.detalle_tipo_ti` tiene una fila por orden y producto y permite recalcular indicadores al aplicar filtros simultáneos. `marts.lineas_ti` conserva los ítems originales, las especificaciones de comprador y proveedor y los valores unitarios en moneda publicada, con conciliación por orden-producto. Su texto libre se consulta únicamente de forma local. `marts.dim_vendedor_ti` agrega denominaciones empresariales publicadas o corroboradas, con fuente y alias HMAC. `marts.detalle_lineas_ti` identifica conjuntos detectados y listados pendientes de revisión conservando el monto original. `marts.detalle_lineas_ti` incorpora naturaleza contractual inferida y concepto de cobro, con evidencia textual y contexto deduplicado de `marts.contexto_licitacion_ti`. [Dashboard y reproducción](dashboard_ti_2025.md).
 
 ## 8. Limitaciones
 

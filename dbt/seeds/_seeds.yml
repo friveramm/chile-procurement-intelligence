@@ -27,3 +27,14 @@ seeds:
     config: {column_types: {etiqueta: varchar, region_codigo: varchar}}
   - name: mecanismos
     config: {column_types: {canal: varchar}}
+  - name: comunas_cut
+    config: {column_types: {region_codigo: varchar, comuna_codigo: varchar}}
+  - name: tipos_institucionales_2025
+    config: {column_types: {organismo: varchar}}
+    columns:
+      - name: organismo
+        data_tests: [unique, not_null]
+  - name: empresas_ti_verificadas
+    columns:
+      - name: nombre_publicado
+        data_tests: [unique, not_null]

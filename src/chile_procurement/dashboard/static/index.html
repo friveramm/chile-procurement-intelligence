@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Demanda TI · ChileCompra 2025</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="mark">CP</span>
+            <div>Compras públicas<small>Inteligencia de mercado</small></div>
+        </div>
+        <nav aria-label="Vistas">
+            <button data-view="resumen" class="active">Resumen</button>
+            <button data-view="tipo">Compradores</button>
+            <button data-view="producto">Productos y servicios</button>
+            <button data-view="vendedor">Vendedores</button>
+            <button data-view="region">Territorio</button>
+            <button data-view="detalle">Detalle de órdenes</button>
+        </nav>
+        <div class="source">CHILECOMPRA <strong>2025</strong><span>Datos locales · DuckDB</span></div>
+    </aside>
+    <main>
+        <header>
+            <div>
+                <p class="eyebrow">MERCADO PÚBLICO DE CHILE</p>
+                <h1>Demanda de TI institucional</h1>
+                <p class="muted">Compras observadas · Enero – diciembre de 2025</p>
+            </div>
+            <button id="reset" class="outline">Restablecer filtros</button>
+        </header>
+        <section class="filters" aria-label="Filtros">
+            <label>Tipo institucional<select id="tipo"></select></label>
+            <label>Rubro<select id="rubro"></select></label>
+            <label>Producto<select id="producto"></select></label>
+            <label>Región<select id="region"></select></label>
+            <label>Comuna<select id="comuna"></select></label>
+            <label>Mes<select id="mes"></select></label>
+            <label>Naturaleza inferida<select id="naturaleza"></select></label>
+            <label>Renovación<select id="renovacion"></select></label>
+            <label>Concepto de cobro<select id="cobro"></select></label>
+            <label>Composición<select id="composicion"></select></label>
+            <label>Vendedor<select id="vendedor"></select></label>
+        </section>
+        <div id="status" role="status" aria-live="polite"></div>
+        <section id="kpis" class="kpis" aria-label="Indicadores"></section>
+        <div class="toolbar">
+            <h2 id="view-title">Resumen del mercado</h2>
+            <label>Ordenar por
+                <select id="metrica">
+                    <option value="ordenes">Órdenes</option>
+                    <option value="neto">Monto neto</option>
+                </select>
+            </label>
+        </div>
+        <article class="panel composition-panel">
+            <div class="section-head">
+                <div>
+                    <h3>Composición del ítem</h3>
+                    <p class="muted">Los montos de conjuntos corresponden al código publicado y requieren detalle de precios para asignarlos a cada producto.</p>
+                </div>
+                <div class="nature-coverage" id="composition-total"></div>
+            </div>
+            <div id="composition-bars"></div>
+        </article>
+        <article class="panel nature-panel">
+            <div class="section-head">
+                <div>
+                    <h3>Naturaleza de la adquisición</h3>
+                    <p class="muted">Clasificación inferida de las especificaciones. Selecciona una categoría para filtrar todos los indicadores.</p>
+                </div>
+                <div id="nature-coverage" class="nature-coverage"></div>
+            </div>
+            <div id="nature-bars"></div>
+            <p id="renewal-note" class="muted"></p>
+        </article>
+        <section id="overview">
+            <article class="panel">
+                <h3>Evolución mensual</h3>
+                <p class="muted" id="chart-label"></p>
+                <div id="monthly" class="monthly" aria-label="Serie mensual"></div>
+            </article>
+            <div class="grid">
+                <article class="panel">
+                    <h3>Tipos de compradores</h3>
+                    <div id="types"></div>
+                </article>
+                <article class="panel">
+                    <h3>Productos y servicios</h3>
+                    <div id="products"></div>
+                </article>
+                <article class="panel">
+                    <h3>Principales vendedores</h3>
+                    <p class="muted">Denominaciones empresariales publicadas y alias de proveedores restantes.</p>
+                    <div id="vendors"></div>
+                </article>
+                <article class="panel">
+                    <h3>Demanda por región</h3>
+                    <div id="regions"></div>
+                </article>
+                <article class="panel">
+                    <h3>Evidencia de clasificación</h3>
+                    <div id="evidence"></div>
+                    <p class="muted">El sector original del directorio de diciembre de 2026 se conserva para instituciones todavía sin verificación específica de 2025.</p>
+                </article>
+            </div>
+            <article class="panel">
+                <h3>Comparación mensual por tipo</h3>
+                <p class="muted">Los meses vacíos de monto se muestran sin dato. Los filtros se aplican a todos los grupos.</p>
+                <div class="table-scroll"><table id="monthly-types"></table></div>
+            </article>
+        </section>
+        <section class="panel" id="detail-panel">
+            <div class="section-head">
+                <h3 id="table-title">Explorar compradores</h3>
+                <div id="breadcrumbs" aria-label="Ruta de detalle"></div>
+            </div>
+            <p id="hint" class="muted"></p>
+            <div id="classification"></div>
+            <form id="item-search" class="item-search" hidden>
+                <label for="busqueda">Buscar en especificaciones del comprador o proveedor</label>
+                <div class="search-row">
+                    <input type="search" id="busqueda" placeholder="Ej. HP, Epson, dúplex, modelo…" autocomplete="off">
+                    <button type="submit" class="outline">Buscar</button>
+                    <button type="button" id="clear-search" class="outline">Limpiar</button>
+                </div>
+                <p class="muted">La búsqueda filtra las líneas de la tabla. Los indicadores superiores corresponden a los filtros de mercado.</p>
+            </form>
+            <div class="table-scroll">
+                <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+            </div>
+            <div class="pagination">
+                <button id="prev" class="outline">Anterior</button>
+                <span id="pages"></span>
+                <button id="next" class="outline">Siguiente</button>
+            </div>
+            <div id="lines"></div>
+        </section>
+        <footer>Neto CLP nominal de líneas TI en órdenes elegibles. Los conteos se recalculan por orden y organismo únicos. Región y comuna corresponden a la unidad compradora. Fuente: descargas masivas de ChileCompra y referencias del proyecto.</footer>
+    </main>
+</body>
+</html>

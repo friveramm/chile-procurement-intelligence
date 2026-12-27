@@ -11,6 +11,10 @@ sources:
         config:
           external_location: "read_parquet('{{ env_var('CPI_RAIZ', '..') }}/data/raw/chilecompra/ordenes_de_compra/{{ var('anio') }}-*.parquet', filename = true)"
 
+      - name: licitaciones_ti
+        config:
+          external_location: "read_parquet('{{ env_var('CPI_RAIZ', '..') }}/data/raw/chilecompra/licitaciones/2025-*.parquet')"
+
   - name: referencias
     description: Catálogo ONU y listas de exclusión, exportados por warehouse/referencias.py con las funciones validadas del piloto.
     config:
@@ -19,6 +23,7 @@ sources:
       - name: catalogo_producto
       - name: catalogo_clase
       - name: oc_excluidas
+      - name: directorio_sectores
 
   - name: privado
     description: Mapeo privado de códigos y RUT a alias HMAC. Vive en data/private y nunca se versiona.

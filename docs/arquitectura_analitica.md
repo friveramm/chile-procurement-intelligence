@@ -342,5 +342,5 @@ Fuera del MVP: 2026, pronósticos, aprendizaje automático, *scoring*, nuevas de
 ## 11. Decisiones pendientes
 
 1. Percentiles de cola y marca «pocas observaciones» ([umbrales](umbrales_publicacion.md#4-estado-de-las-decisiones)).
-2. Mostrar nombres de personas jurídicas verificadas. Por ahora se mantiene la seudonimización de los pilotos.
+2. La vista de vendedores TI permite consultar denominaciones empresariales publicadas o corroboradas mediante evidencia identificada. Los proveedores restantes mantienen su alias HMAC.
 3. Herramienta del dashboard (etapa 4).

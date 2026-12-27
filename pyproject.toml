@@ -15,3 +15,6 @@ warehouse = ["duckdb==2.0.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"chile_procurement.dashboard" = ["static/*.html", "static/*.css", "static/*.js"]

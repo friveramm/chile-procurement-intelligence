@@ -10,7 +10,7 @@ import duckdb
 
 from chile_procurement.analysis.demanda_ti_2025 import BASE, CONSULTAS
 
-DIRECTORIO = Path("data/raw/chilecompra/referencias/2026-12-12/Instituciones_compradoras.zip")
+DIRECTORIO = Path(__file__).resolve().parents[3] / "data/raw/chilecompra/referencias/2026-12-12/Instituciones_compradoras.zip"
 TABLAS = (
     "clasificacion_ti",
     "detalle_tipo_ti",
@@ -32,8 +32,6 @@ def leer_sectores():
 def cargar_estudio(conexion):
     for nombre in ("09_alcance_ti", "10_demanda_ti"):
         conexion.execute((CONSULTAS / f"{nombre}.sql").read_text(encoding="utf-8"))
-    conexion.execute("CREATE TEMP TABLE directorio_sectores (organismo VARCHAR, sector VARCHAR)")
-    conexion.executemany("INSERT INTO directorio_sectores VALUES (?, ?)", leer_sectores())
     conexion.execute((CONSULTAS / "11_tipos_institucionales_ti.sql").read_text(encoding="utf-8"))
 
 

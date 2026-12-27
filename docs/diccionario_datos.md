@@ -176,12 +176,23 @@ Pruebas: `combinacion_unica`, `lineas_conservadas`, `neto_cierra_entre_granos`, 
 
 ### `core.fct_oc_producto`
 
-Pruebas: `combinacion_unica`, `lineas_conservadas`, `neto_cierra_entre_granos`, `not_null(producto)`, `relationships(orden)`, `relationships(producto)`
+Pruebas: `combinacion_unica`, `conciliacion_lineas_ti`, `lineas_conservadas`, `neto_cierra_entre_granos`, `not_null(producto)`, `relationships(orden)`, `relationships(producto)`
 
 ## Esquema `marts`
 
 | Modelo | Materialización | Descripción | Depende de |
 |---|---|---|---|
+| `clasificacion_ti` | table | Una clasificación por organismo con fuente y evidencia. | compradores_ti, directorio_sectores, tipos_institucionales_2025 |
+| `compradores_categoria_ti` | table | Resumen por organismo y clase TI o producto excepcional. | demanda_ti, ordenes_ti |
+| `compradores_ti` | table | Resumen nacional de órdenes, actividad mensual y neto por organismo. | demanda_ti |
+| `contexto_licitacion_ti` | table | Evidencia semántica de licitaciones vinculadas por código, organismo, unidad y producto, deduplicada independientemente de las ofertas. | detalle_tipo_ti, licitaciones_ti, lineas_ti |
+| `demanda_mensual_compradores_ti` | table | Serie mensual por organismo y ubicación. | demanda_ti |
+| `demanda_mensual_ti` | table | Serie nacional de órdenes y neto por mes de envío. | demanda_ti |
+| `demanda_ti` | table | Orden única con demanda TI y evidencia territorial de 2025. | comunas_cut, dim_organismo, dim_region, fct_oc, licitaciones_ti, ordenes_de_compra, ordenes_ti, region_etiquetas |
+| `detalle_lineas_ti` | table | Ítems TI con contexto institucional y naturaleza comercial inferida mediante reglas textuales conservadoras. | contexto_licitacion_ti, detalle_tipo_ti, dim_vendedor_ti, fct_oc, lineas_ti |
+| `detalle_tipo_ti` | table | Grano orden por producto TI, con atributos institucionales y territoriales. | clasificacion_ti, demanda_ti, dim_unidad_compra, orden_producto_ti |
+| `dim_vendedor_ti` | table | Proveedores TI por alias HMAC, con denominación empresarial publicada cuando es única y presenta una forma societaria reconocible. | detalle_tipo_ti, empresas_ti_verificadas, fct_oc, licitaciones_ti, ordenes_de_compra, proveedores_oc |
+| `lineas_ti` | table | Ítems originales de órdenes TI con especificaciones del comprador y proveedor, unidad, moneda e importes publicados. Uso local. | detalle_tipo_ti, fct_oc, fct_oc_producto, ordenes_de_compra |
 | `mart_accesibilidad_organismo` | table | Accesibilidad por producto y organismo (población unico) junto a la demanda AG anual de las OC. | dim_organismo, fct_cot_participacion, fct_cot_solicitud_producto, fct_oc_producto |
 | `mart_accesibilidad_producto` | table | Intensidad competitiva, selección y vinculación de Compra Ágil por producto, población y corte (anual, mes de publicación, región del directorio). Solo tóner y catering. | fct_cot_participacion, fct_cot_solicitud_producto |
 | `mart_cobertura_nacional` | table | Controles nacionales por canal, comparables con cobertura_nacional del piloto. | fct_oc, fct_oc_clase |
@@ -190,7 +201,52 @@ Pruebas: `combinacion_unica`, `lineas_conservadas`, `neto_cierra_entre_granos`, 
 | `mart_exclusiones` | table | Población de actividad por canal, moneda y primer motivo de exclusión. | fct_oc |
 | `mart_mercado_clase` | view | Métricas de mercado por clase y corte de una dimensión (corte_tipo = anual, mes, region o canal). Cada fila se recalcula desde las OC del corte. Para combinar filtros, usar metricas_mercado(). | dim_clase, int_metricas__clase_anual, int_metricas__clase_canal, int_metricas__clase_mes, int_metricas__clase_region |
 | `mart_mercado_producto` | view | Métricas de mercado por producto y corte de una dimensión. Misma metodología que mart_mercado_clase. | dim_producto, int_metricas__producto_anual, int_metricas__producto_canal, int_metricas__producto_mes, int_metricas__producto_region |
+| `mensual_tipo_ti` | table | Doce meses de 2025 por tipo institucional, con neto vacío cuando no existe observación elegible. | clasificacion_ti, demanda_ti, resumen_tipo_ti |
+| `orden_producto_ti` | table | Una combinación de orden y producto incluido en TI. | demanda_ti, dim_producto, fct_oc_producto, ordenes_ti |
+| `ordenes_ti` | table | Alcance de clases TI y producto excepcional, con unión a órdenes activas. | dim_clase, dim_producto, fct_oc_clase, fct_oc_producto |
+| `productos_ti` | table | Indicadores nacionales por código de producto TI. | orden_producto_ti |
+| `productos_tipo_ti` | table | Indicadores por tipo institucional y código de producto TI. | detalle_tipo_ti |
 | `registro_funciones` | table | Funciones de tabla creadas en la base para recalcular métricas con filtros combinados. | fct_cot_participacion, fct_cot_solicitud_producto, fct_oc_clase, fct_oc_producto |
+| `resumen_tipo_ti` | table | Indicadores de demanda por tipo institucional, al grano orden. | clasificacion_ti, demanda_ti |
+| `territorial_tipo_ti` | table | Indicadores por región y comuna, con indicador de subtotal regional. | clasificacion_ti, demanda_ti |
+| `ubicacion_compradores_ti` | table | Órdenes por organismo, región, comuna y evidencia de ciudad. | demanda_ti |
+
+### `marts.clasificacion_ti`
+
+Pruebas: `not_null(organismo)`, `unique(organismo)`
+
+### `marts.contexto_licitacion_ti`
+
+Pruebas: `combinacion_unica`
+
+### `marts.demanda_ti`
+
+Pruebas: `conciliacion_ti`, `not_null(orden)`, `unique(orden)`
+
+### `marts.detalle_lineas_ti`
+
+| Columna | Descripción |
+|---|---|
+| `naturaleza` | Modalidad inferida por señales explícitas. Los casos sin señal o con señales incompatibles permanecen visibles. |
+| `renovacion` | Indicación de renovación explícita en las fuentes textuales del ítem. |
+
+Pruebas: `accepted_values(naturaleza)`, `combinacion_unica`, `conciliacion_naturaleza_ti`, `not_null(naturaleza)`
+
+### `marts.detalle_tipo_ti`
+
+Pruebas: `combinacion_unica`, `conciliacion_lineas_ti`, `conciliacion_ti`
+
+### `marts.dim_vendedor_ti`
+
+Pruebas: `not_null(proveedor_key)`, `privacidad_vendedor_ti`, `unique(proveedor_key)`
+
+### `marts.lineas_ti`
+
+| Columna | Descripción |
+|---|---|
+| `neto_elegible` | Neto de la línea en CLP cuando la orden completa cumple los criterios monetarios. |
+
+Pruebas: `combinacion_unica`, `conciliacion_lineas_ti`, `conciliacion_naturaleza_ti`, `not_null(item)`
 
 ### `marts.mart_accesibilidad_producto`
 
@@ -301,16 +357,21 @@ flowchart LR
     source_chile_procurement_accesibilidad_organismo[accesibilidad.organismo]
     source_chile_procurement_accesibilidad_participaciones[accesibilidad.participaciones]
     source_chile_procurement_accesibilidad_solicitudes[accesibilidad.solicitudes]
+    source_chile_procurement_chilecompra_licitaciones_ti[chilecompra.licitaciones_ti]
     source_chile_procurement_chilecompra_ordenes_de_compra[chilecompra.ordenes_de_compra]
     source_chile_procurement_privado_proveedores_oc[privado.proveedores_oc]
     source_chile_procurement_referencias_catalogo_clase[referencias.catalogo_clase]
     source_chile_procurement_referencias_catalogo_producto[referencias.catalogo_producto]
+    source_chile_procurement_referencias_directorio_sectores[referencias.directorio_sectores]
     source_chile_procurement_referencias_oc_excluidas[referencias.oc_excluidas]
   end
   subgraph seeds
+    seed_chile_procurement_comunas_cut[comunas_cut]
+    seed_chile_procurement_empresas_ti_verificadas[empresas_ti_verificadas]
     seed_chile_procurement_mecanismos[mecanismos]
     seed_chile_procurement_region_etiquetas[region_etiquetas]
     seed_chile_procurement_regiones[regiones]
+    seed_chile_procurement_tipos_institucionales_2025[tipos_institucionales_2025]
   end
   subgraph staging
     model_chile_procurement_stg_accesibilidad__cohortes[stg_accesibilidad__cohortes]
@@ -354,6 +415,17 @@ flowchart LR
     model_chile_procurement_fct_oc_producto[fct_oc_producto]
   end
   subgraph marts
+    model_chile_procurement_clasificacion_ti[clasificacion_ti]
+    model_chile_procurement_compradores_categoria_ti[compradores_categoria_ti]
+    model_chile_procurement_compradores_ti[compradores_ti]
+    model_chile_procurement_contexto_licitacion_ti[contexto_licitacion_ti]
+    model_chile_procurement_demanda_mensual_compradores_ti[demanda_mensual_compradores_ti]
+    model_chile_procurement_demanda_mensual_ti[demanda_mensual_ti]
+    model_chile_procurement_demanda_ti[demanda_ti]
+    model_chile_procurement_detalle_lineas_ti[detalle_lineas_ti]
+    model_chile_procurement_detalle_tipo_ti[detalle_tipo_ti]
+    model_chile_procurement_dim_vendedor_ti[dim_vendedor_ti]
+    model_chile_procurement_lineas_ti[lineas_ti]
     model_chile_procurement_mart_accesibilidad_organismo[mart_accesibilidad_organismo]
     model_chile_procurement_mart_accesibilidad_producto[mart_accesibilidad_producto]
     model_chile_procurement_mart_cobertura_nacional[mart_cobertura_nacional]
@@ -362,7 +434,15 @@ flowchart LR
     model_chile_procurement_mart_exclusiones[mart_exclusiones]
     model_chile_procurement_mart_mercado_clase[mart_mercado_clase]
     model_chile_procurement_mart_mercado_producto[mart_mercado_producto]
+    model_chile_procurement_mensual_tipo_ti[mensual_tipo_ti]
+    model_chile_procurement_orden_producto_ti[orden_producto_ti]
+    model_chile_procurement_ordenes_ti[ordenes_ti]
+    model_chile_procurement_productos_ti[productos_ti]
+    model_chile_procurement_productos_tipo_ti[productos_tipo_ti]
     model_chile_procurement_registro_funciones[registro_funciones]
+    model_chile_procurement_resumen_tipo_ti[resumen_tipo_ti]
+    model_chile_procurement_territorial_tipo_ti[territorial_tipo_ti]
+    model_chile_procurement_ubicacion_compradores_ti[ubicacion_compradores_ti]
   end
   subgraph auditoria
     model_chile_procurement_audit_construccion[audit_construccion]
@@ -380,6 +460,34 @@ flowchart LR
   model_chile_procurement_stg_accesibilidad__enlaces --> model_chile_procurement_brg_cot_solicitud_oc
   model_chile_procurement_fct_oc --> model_chile_procurement_brg_cot_solicitud_oc
   source_chile_procurement_privado_proveedores_oc --> model_chile_procurement_brg_proveedor_rut
+  source_chile_procurement_referencias_directorio_sectores --> model_chile_procurement_clasificacion_ti
+  seed_chile_procurement_tipos_institucionales_2025 --> model_chile_procurement_clasificacion_ti
+  model_chile_procurement_compradores_ti --> model_chile_procurement_clasificacion_ti
+  model_chile_procurement_ordenes_ti --> model_chile_procurement_compradores_categoria_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_compradores_categoria_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_compradores_ti
+  source_chile_procurement_chilecompra_licitaciones_ti --> model_chile_procurement_contexto_licitacion_ti
+  model_chile_procurement_lineas_ti --> model_chile_procurement_contexto_licitacion_ti
+  model_chile_procurement_detalle_tipo_ti --> model_chile_procurement_contexto_licitacion_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_demanda_mensual_compradores_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_demanda_mensual_ti
+  source_chile_procurement_chilecompra_ordenes_de_compra --> model_chile_procurement_demanda_ti
+  source_chile_procurement_chilecompra_licitaciones_ti --> model_chile_procurement_demanda_ti
+  model_chile_procurement_ordenes_ti --> model_chile_procurement_demanda_ti
+  model_chile_procurement_fct_oc --> model_chile_procurement_demanda_ti
+  seed_chile_procurement_comunas_cut --> model_chile_procurement_demanda_ti
+  seed_chile_procurement_region_etiquetas --> model_chile_procurement_demanda_ti
+  model_chile_procurement_dim_organismo --> model_chile_procurement_demanda_ti
+  model_chile_procurement_dim_region --> model_chile_procurement_demanda_ti
+  model_chile_procurement_detalle_tipo_ti --> model_chile_procurement_detalle_lineas_ti
+  model_chile_procurement_lineas_ti --> model_chile_procurement_detalle_lineas_ti
+  model_chile_procurement_fct_oc --> model_chile_procurement_detalle_lineas_ti
+  model_chile_procurement_dim_vendedor_ti --> model_chile_procurement_detalle_lineas_ti
+  model_chile_procurement_contexto_licitacion_ti --> model_chile_procurement_detalle_lineas_ti
+  model_chile_procurement_orden_producto_ti --> model_chile_procurement_detalle_tipo_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_detalle_tipo_ti
+  model_chile_procurement_clasificacion_ti --> model_chile_procurement_detalle_tipo_ti
+  model_chile_procurement_dim_unidad_compra --> model_chile_procurement_detalle_tipo_ti
   model_chile_procurement_stg_referencias__catalogo_clase --> model_chile_procurement_dim_clase
   seed_chile_procurement_mecanismos --> model_chile_procurement_dim_mecanismo
   model_chile_procurement_int_oc__lineas --> model_chile_procurement_dim_organismo
@@ -391,6 +499,12 @@ flowchart LR
   model_chile_procurement_int_oc__lineas --> model_chile_procurement_dim_unidad_compra
   model_chile_procurement_stg_accesibilidad__solicitudes --> model_chile_procurement_dim_unidad_compra
   seed_chile_procurement_region_etiquetas --> model_chile_procurement_dim_unidad_compra
+  source_chile_procurement_chilecompra_ordenes_de_compra --> model_chile_procurement_dim_vendedor_ti
+  source_chile_procurement_privado_proveedores_oc --> model_chile_procurement_dim_vendedor_ti
+  source_chile_procurement_chilecompra_licitaciones_ti --> model_chile_procurement_dim_vendedor_ti
+  model_chile_procurement_detalle_tipo_ti --> model_chile_procurement_dim_vendedor_ti
+  model_chile_procurement_fct_oc --> model_chile_procurement_dim_vendedor_ti
+  seed_chile_procurement_empresas_ti_verificadas --> model_chile_procurement_dim_vendedor_ti
   model_chile_procurement_stg_accesibilidad__participaciones --> model_chile_procurement_fct_cot_participacion
   model_chile_procurement_stg_accesibilidad__cohortes --> model_chile_procurement_fct_cot_solicitud_producto
   model_chile_procurement_stg_accesibilidad__solicitudes --> model_chile_procurement_fct_cot_solicitud_producto
@@ -413,6 +527,10 @@ flowchart LR
   seed_chile_procurement_region_etiquetas --> model_chile_procurement_int_oc__cabeceras
   model_chile_procurement_stg_chilecompra__oc_lineas --> model_chile_procurement_int_oc__lineas
   model_chile_procurement_stg_referencias__catalogo_producto --> model_chile_procurement_int_oc__lineas
+  source_chile_procurement_chilecompra_ordenes_de_compra --> model_chile_procurement_lineas_ti
+  model_chile_procurement_detalle_tipo_ti --> model_chile_procurement_lineas_ti
+  model_chile_procurement_fct_oc_producto --> model_chile_procurement_lineas_ti
+  model_chile_procurement_fct_oc --> model_chile_procurement_lineas_ti
   model_chile_procurement_fct_cot_solicitud_producto --> model_chile_procurement_mart_accesibilidad_organismo
   model_chile_procurement_fct_cot_participacion --> model_chile_procurement_mart_accesibilidad_organismo
   model_chile_procurement_fct_oc_producto --> model_chile_procurement_mart_accesibilidad_organismo
@@ -436,10 +554,25 @@ flowchart LR
   model_chile_procurement_int_metricas__producto_region --> model_chile_procurement_mart_mercado_producto
   model_chile_procurement_int_metricas__producto_canal --> model_chile_procurement_mart_mercado_producto
   model_chile_procurement_dim_producto --> model_chile_procurement_mart_mercado_producto
+  model_chile_procurement_demanda_ti --> model_chile_procurement_mensual_tipo_ti
+  model_chile_procurement_clasificacion_ti --> model_chile_procurement_mensual_tipo_ti
+  model_chile_procurement_resumen_tipo_ti --> model_chile_procurement_mensual_tipo_ti
+  model_chile_procurement_ordenes_ti --> model_chile_procurement_orden_producto_ti
+  model_chile_procurement_fct_oc_producto --> model_chile_procurement_orden_producto_ti
+  model_chile_procurement_dim_producto --> model_chile_procurement_orden_producto_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_orden_producto_ti
+  model_chile_procurement_dim_clase --> model_chile_procurement_ordenes_ti
+  model_chile_procurement_dim_producto --> model_chile_procurement_ordenes_ti
+  model_chile_procurement_fct_oc_clase --> model_chile_procurement_ordenes_ti
+  model_chile_procurement_fct_oc_producto --> model_chile_procurement_ordenes_ti
+  model_chile_procurement_orden_producto_ti --> model_chile_procurement_productos_ti
+  model_chile_procurement_detalle_tipo_ti --> model_chile_procurement_productos_tipo_ti
   model_chile_procurement_fct_oc_clase --> model_chile_procurement_registro_funciones
   model_chile_procurement_fct_oc_producto --> model_chile_procurement_registro_funciones
   model_chile_procurement_fct_cot_solicitud_producto --> model_chile_procurement_registro_funciones
   model_chile_procurement_fct_cot_participacion --> model_chile_procurement_registro_funciones
+  model_chile_procurement_demanda_ti --> model_chile_procurement_resumen_tipo_ti
+  model_chile_procurement_clasificacion_ti --> model_chile_procurement_resumen_tipo_ti
   source_chile_procurement_accesibilidad_cohortes --> model_chile_procurement_stg_accesibilidad__cohortes
   source_chile_procurement_accesibilidad_enlaces --> model_chile_procurement_stg_accesibilidad__enlaces
   source_chile_procurement_accesibilidad_ordenes --> model_chile_procurement_stg_accesibilidad__ordenes
@@ -451,4 +584,7 @@ flowchart LR
   source_chile_procurement_referencias_catalogo_clase --> model_chile_procurement_stg_referencias__catalogo_clase
   source_chile_procurement_referencias_catalogo_producto --> model_chile_procurement_stg_referencias__catalogo_producto
   source_chile_procurement_referencias_oc_excluidas --> model_chile_procurement_stg_referencias__oc_excluidas
+  model_chile_procurement_demanda_ti --> model_chile_procurement_territorial_tipo_ti
+  model_chile_procurement_clasificacion_ti --> model_chile_procurement_territorial_tipo_ti
+  model_chile_procurement_demanda_ti --> model_chile_procurement_ubicacion_compradores_ti
 ```

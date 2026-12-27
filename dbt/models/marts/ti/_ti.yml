@@ -1,0 +1,80 @@
+version: 2
+models:
+  - name: demanda_ti
+    description: Orden única con demanda TI y evidencia territorial de 2025.
+    columns:
+      - name: orden
+        data_tests: [unique, not_null]
+  - name: clasificacion_ti
+    description: Una clasificación por organismo con fuente y evidencia.
+    columns:
+      - name: organismo
+        data_tests: [unique, not_null]
+  - name: detalle_tipo_ti
+    description: Grano orden por producto TI, con atributos institucionales y territoriales.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [orden, producto]
+  - name: ordenes_ti
+    description: Alcance de clases TI y producto excepcional, con unión a órdenes activas.
+  - name: orden_producto_ti
+    description: Una combinación de orden y producto incluido en TI.
+  - name: compradores_ti
+    description: Resumen nacional de órdenes, actividad mensual y neto por organismo.
+  - name: compradores_categoria_ti
+    description: Resumen por organismo y clase TI o producto excepcional.
+  - name: productos_ti
+    description: Indicadores nacionales por código de producto TI.
+  - name: ubicacion_compradores_ti
+    description: Órdenes por organismo, región, comuna y evidencia de ciudad.
+  - name: demanda_mensual_ti
+    description: Serie nacional de órdenes y neto por mes de envío.
+  - name: demanda_mensual_compradores_ti
+    description: Serie mensual por organismo y ubicación.
+  - name: resumen_tipo_ti
+    description: Indicadores de demanda por tipo institucional, al grano orden.
+  - name: mensual_tipo_ti
+    description: Doce meses de 2025 por tipo institucional, con neto vacío cuando no existe observación elegible.
+  - name: territorial_tipo_ti
+    description: Indicadores por región y comuna, con indicador de subtotal regional.
+  - name: productos_tipo_ti
+    description: Indicadores por tipo institucional y código de producto TI.
+  - name: lineas_ti
+    description: Ítems originales de órdenes TI con especificaciones del comprador y proveedor, unidad, moneda e importes publicados. Uso local.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [orden, item]
+    columns:
+      - name: item
+        data_tests: [not_null]
+      - name: neto_elegible
+        description: Neto de la línea en CLP cuando la orden completa cumple los criterios monetarios.
+  - name: detalle_lineas_ti
+    description: Ítems TI con contexto institucional y naturaleza comercial inferida mediante reglas textuales conservadoras.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [orden, item]
+    columns:
+      - name: naturaleza
+        description: Modalidad inferida por señales explícitas. Los casos sin señal o con señales incompatibles permanecen visibles.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Compra de bienes', 'Arriendo', 'Servicios', 'Licencia o suscripción', 'Mixta o ambigua', 'Sin evidencia suficiente']
+      - name: renovacion
+        description: Indicación de renovación explícita en las fuentes textuales del ítem.
+  - name: contexto_licitacion_ti
+    description: Evidencia semántica de licitaciones vinculadas por código, organismo, unidad y producto, deduplicada independientemente de las ofertas.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [licitacion, organismo, unidad, producto]
+  - name: dim_vendedor_ti
+    description: Proveedores TI por alias HMAC, con denominación empresarial publicada cuando es única y presenta una forma societaria reconocible.
+    columns:
+      - name: proveedor_key
+        data_tests: [unique, not_null]

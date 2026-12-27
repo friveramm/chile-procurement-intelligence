@@ -53,7 +53,7 @@ El cruce exploratorio usó `Codigo Institución` del directorio local, agrupando
 | Sector ambiguo | 1 | 76 |
 | **Total** | **1.116** | **68.131** |
 
-La etiqueta `GOB. CENTRAL, UNIVERSIDADES` impide distinguir directamente universidades y ministerios. También hay organismos policiales en la etiqueta `FFAA` del directorio. El [análisis por tipo institucional](demanda_ti_por_tipo_2025.md) aplica una primera correspondencia por código a 73 organismos, entre ellos las 18 universidades estatales y 38 ministerios y subsecretarías. Los grupos sin correspondencia específica mantienen el sector del directorio como referencia, con las limitaciones de su fecha y alcance.
+La etiqueta `GOB. CENTRAL, UNIVERSIDADES` impide distinguir directamente universidades y ministerios. También hay organismos policiales en la etiqueta `FFAA` del directorio. El [análisis por tipo institucional](demanda_ti_por_tipo_2025.md) aplica una primera correspondencia por código a 73 organismos, entre ellos las 18 universidades estatales y 38 ministerios y subsecretarías. Los grupos sin correspondencia específica mantienen el sector del directorio como referencia, con las limitaciones de su fecha y alcance. El [dashboard](dashboard_ti_2025.md) utiliza la correspondencia ampliada con evidencia de 2025.
 
 ## Qué compra y cuánto
 
@@ -102,13 +102,13 @@ La unidad principal para filtrar y asignar dinero será **orden × producto**. S
 | Vista territorial | Comparar regiones y comunas por tipo institucional y producto, conservar el grupo sin comuna verificada y mostrar cobertura |
 | Detalle de respaldo y tablas locales | Rastrear desde los totales hasta la OC, el código de organismo, la evidencia de su tipo y ubicación, el producto y el monto elegible. Entregar tablas Parquet y consultas reproducibles en DuckDB/DBeaver |
 
-La [consulta de tipos institucionales](../dbt/analyses/dbeaver/11_tipos_institucionales_ti.sql) reúne **tipo institucional, producto, mes y territorio** en una vista conjunta de orden por producto. Se compara con los agregados del [informe inicial](demanda_ti_2025.md). La implementación utiliza vistas temporales con la base en modo de solo lectura.
+La [consulta de tipos institucionales](../dbt/analyses/dbeaver/11_tipos_institucionales_ti.sql) reúne **tipo institucional, producto, mes y territorio** en una vista conjunta de orden por producto. Se compara con los agregados del [informe inicial](demanda_ti_2025.md). La implementación materializa los modelos TI en dbt. La interfaz consulta la base en modo de solo lectura.
 
 ### Navegación del resumen al detalle
 
-En la futura interfaz, un doble clic en un tipo de entidad abre sus organismos. Cada organismo se puede abrir para ver sus unidades compradoras y, desde ellas, las órdenes y sus productos. Se conservarán los filtros activos de período, rubro o producto, región y comuna. Por ejemplo, desde **Universidades estatales**, con **portátiles** y **Biobío** seleccionados, se mostrarán solo las compras que explican ese subtotal.
+En la interfaz, un doble clic en un tipo de entidad abre sus organismos. Cada organismo se puede abrir para ver sus unidades compradoras y, desde ellas, las órdenes y sus productos. Se conservan los filtros activos de período, rubro o producto, región y comuna. Por ejemplo, desde **Universidades estatales**, con **portátiles** y **Biobío** seleccionados, se mostrarán solo las compras que explican ese subtotal.
 
-El detalle debe indicar el nivel actual y permitir regresar al resumen con los mismos filtros. Cada nivel conserva el código necesario para verificar el siguiente. El monto de la selección proviene de las líneas TI correspondientes y el conteo se recalcula por orden única. El flujo se puede reproducir con las consultas disponibles del [análisis por tipo](demanda_ti_por_tipo_2025.md#reproducir-y-abrir-el-detalle). El doble clic se incorporará en la interfaz a partir de esas mismas consultas, usando la base local.
+El detalle debe indicar el nivel actual y permitir regresar al resumen con los mismos filtros. Cada nivel conserva el código necesario para verificar el siguiente. El monto de la selección proviene de las líneas TI correspondientes y el conteo se recalcula por orden única. El flujo se puede reproducir con las consultas disponibles del [análisis por tipo](demanda_ti_por_tipo_2025.md#reproducir-y-abrir-el-detalle). El doble clic y los botones de navegación están disponibles en el dashboard, usando la base local.
 
 ## Orden de trabajo y criterios de aceptación
 
