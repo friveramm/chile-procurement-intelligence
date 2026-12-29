@@ -1,5 +1,5 @@
 # chile-procurement-intelligence
-End-to-end data analytics and business intelligence platform for Chile's public procurement market, focused on market opportunities, competitive analysis, and data-driven strategic decisions.
+Analítica de compras públicas de Chile con datos de ChileCompra: ingesta en Parquet, modelo en DuckDB y dbt, y dashboard de demanda TI institucional 2025.
 
 ## Guía de reproducción
 
